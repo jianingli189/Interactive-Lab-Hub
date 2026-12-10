@@ -72,8 +72,9 @@ export function HelpOverlay({ onClose, voice, sensors }: { onClose: () => void; 
               <div className="voice-settings">
                 <label>
                   <span>Voice</span>
-                  <select value={voice.voice?.voiceURI ?? ''} onChange={(e) => voice.setVoiceURI(e.target.value || null)} disabled={voice.voices.length === 0}>
-                    {voice.voices.length === 0 && <option value="">Browser default</option>}
+                  <select value={voice.voiceURI ?? 'recorded'} onChange={(e) => voice.setVoiceURI(e.target.value || null)}>
+                    <option value="recorded">Sarah · ElevenLabs recording</option>
+                    <option value="browser">Browser default</option>
                     {voice.voices.map((v) => (
                       <option key={v.voiceURI} value={v.voiceURI}>
                         {v.name} ({v.lang})
@@ -88,7 +89,7 @@ export function HelpOverlay({ onClose, voice, sensors }: { onClose: () => void; 
                 <button className="text-btn" onClick={() => voice.speak('This is how instructions will sound.', 'help-sample')}>
                   Hear a sample
                 </button>
-                <p className="muted">Uses your browser’s built-in voices — free and offline-friendly. Never plays when the page first loads.</p>
+                <p className="muted">Voice generated with ElevenLabs. Uses Sarah recordings when the wording matches; otherwise uses your browser voice. Never plays when the page first loads.</p>
               </div>
             ) : (
               <p className="muted">This browser has no speech voices. All guidance is on screen.</p>

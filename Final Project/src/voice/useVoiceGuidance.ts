@@ -8,8 +8,8 @@
  *  • If speechSynthesis is missing, `supported` is false and the UI hides the controls.
  *  • Voice is an enhancement: every spoken line is also on screen.
  *
- * Later option (not integrated): a consistent downloadable voice such as the
- * Apache-2.0 Kokoro-82M model would need hosting, caching and loading UX.
+ * Matching instructions use bundled Sarah recordings from the teammate repository.
+ * Missing or changed wording falls back to browser speech; no API key is used.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { voiceConfig } from '../config/interactionConfig';
@@ -22,7 +22,10 @@ interface VoicePrefs {
 function loadPrefs(): VoicePrefs {
   try {
     const raw = localStorage.getItem(voiceConfig.storageKey);
-    if (raw) return { voiceURI: null, autoRead: false, ...(JSON.parse(raw) as Partial<VoicePrefs>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<VoicePrefs> & { recordedVersion?: number };
+      return { autoRead: saved.autoRead ?? false, voiceURI: saved.recordedVersion === 1 ? saved.voiceURI ?? null : null };
+    }
   } catch {
     /* ignore */
   }
@@ -31,7 +34,7 @@ function loadPrefs(): VoicePrefs {
 
 function savePrefs(p: VoicePrefs) {
   try {
-    localStorage.setItem(voiceConfig.storageKey, JSON.stringify(p));
+    localStorage.setItem(voiceConfig.storageKey, JSON.stringify({ ...p, recordedVersion: 1 }));
   } catch {
     /* ignore */
   }
@@ -58,7 +61,18 @@ export function scoreVoice(v: SpeechSynthesisVoice): number {
 
 export function useVoiceGuidance() {
   const s = synth();
-  const supported = !!s && typeof window !== 'undefined' && 'SpeechSynthesisUtterance' in window;
+  const synthSupported = !!s && typeof window !== 'undefined' && 'SpeechSynthesisUtterance' in window;
+  const [clips, setClips] = useState<Record<string, { file: string; text: string }>>({});
+  const supported = synthSupported || Object.keys(clips).length > 0;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const generation = useRef(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/voice/manifest.json`, { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error('Voice manifest unavailable'); return r.json(); })
+      .then(m => setClips(m.clips ?? {})).catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [prefs, setPrefs] = useState<VoicePrefs>(loadPrefs);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
@@ -66,7 +80,7 @@ export function useVoiceGuidance() {
   const uttRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => {
-    if (!supported || !s) return;
+    if (!synthSupported || !s) return;
     const update = () => setVoices(s.getVoices());
     update();
     s.addEventListener?.('voiceschanged', update);
@@ -74,7 +88,7 @@ export function useVoiceGuidance() {
       s.removeEventListener?.('voiceschanged', update);
       s.cancel();
     };
-  }, [supported, s]);
+  }, [synthSupported, s]);
 
   /** English voices, best first */
   const ranked = useMemo(
@@ -90,6 +104,13 @@ export function useVoiceGuidance() {
   const voice = useMemo(() => ranked.find((v) => v.voiceURI === prefs.voiceURI) ?? ranked[0] ?? null, [ranked, prefs.voiceURI]);
 
   const stop = useCallback(() => {
+    generation.current += 1;
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
     const sy = synth();
     if (uttRef.current) {
       uttRef.current.onend = null;
@@ -100,14 +121,22 @@ export function useVoiceGuidance() {
     setSpeakingKey(null);
   }, []);
 
+  useEffect(() => () => stop(), [stop]);
+
   const speak = useCallback(
     (text: string, key: string) => {
       const sy = synth();
-      if (!sy || !supported) return;
+      if (!supported) return;
       const t = Date.now();
       if (t - lastPlayRef.current < voiceConfig.replayGuardMs) return; // rapid repeat
       lastPlayRef.current = t;
       stop();
+      const currentGeneration = generation.current;
+      const browserSpeak = () => {
+      if (generation.current !== currentGeneration || !sy || !synthSupported) {
+        if (generation.current === currentGeneration) setSpeakingKey(null);
+        return;
+      }
       const u = new SpeechSynthesisUtterance(text);
       u.rate = voiceConfig.rate;
       u.pitch = voiceConfig.pitch;
@@ -127,8 +156,29 @@ export function useVoiceGuidance() {
       uttRef.current = u;
       setSpeakingKey(key);
       sy.speak(u);
+      };
+      const clip = Object.values(clips).find(c => c.text === text);
+      if (prefs.voiceURI !== 'browser' && (!prefs.voiceURI || prefs.voiceURI === 'recorded') && clip) {
+        const audio = new Audio(`/voice/${clip.file}`);
+        audioRef.current = audio;
+        audio.volume = voiceConfig.volume;
+        setSpeakingKey(key);
+        let failed = false;
+        const fallback = () => {
+          if (failed || generation.current !== currentGeneration) return;
+          failed = true;
+          audio.pause();
+          audioRef.current = null;
+          browserSpeak();
+        };
+        audio.onended = () => {
+          if (audioRef.current === audio) { audioRef.current = null; setSpeakingKey(null); }
+        };
+        audio.onerror = fallback;
+        audio.play().catch(fallback);
+      } else browserSpeak();
     },
-    [supported, voice, stop],
+    [supported, synthSupported, voice, stop, clips, prefs.voiceURI],
   );
 
   /** Play/stop toggle for one piece of guidance */
@@ -158,6 +208,7 @@ export function useVoiceGuidance() {
 
   return {
     supported,
+    recordedAvailable: Object.keys(clips).length > 0,
     voices: ranked,
     voice,
     speakingKey,
