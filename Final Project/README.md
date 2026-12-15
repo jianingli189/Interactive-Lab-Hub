@@ -8,6 +8,8 @@ Jianing Li (`jl4837`) · Aurora Jiaxin Shen (`js3996`) · Tzu-Yao Chang (`tc845`
 
 A bowl of batter, flour on your gloves, and a recipe waiting for your next tap. **Recipe in Motion** asks whether the cook can keep going without reaching for the screen. Our prototype combines a sensor-equipped chef's hat and gloves, a utensil station, and an illustrated recipe for a scallion egg pancake. Head gestures control progress; hand movements bring the illustrations to life; the station acknowledges tools being picked up and returned.
 
+![Uploading 截屏2026-12-15 11.27.33.png…]()
+
 ![Recipe in Motion at the final showcase](assets/product/final-setup.jpg)
 *The assembled station: wearable sensors on the left, ingredients and pan in the middle, and the utensil station and recipe screen on the right.*
 
