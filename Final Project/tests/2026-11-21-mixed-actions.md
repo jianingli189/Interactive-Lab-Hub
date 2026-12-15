@@ -1,55 +1,41 @@
-# 头部与手部动作测试记录 — 2026-11-21
+# Mixed head and hand test — November 21, 2026
 
-## 运行条件与证据
+## Conditions
 
-- 命令：`python motion_live.py --step auto`。
-- 被测代码基线：提交 `4172fc20d6ad87df94911236791615e6f42d1678` 的对话交接版本；未从 Pi 做字节级核验。
-- ready 时间：2026-11-22 00:20:05 UTC，即纽约时间 2026-11-21 19:20:05。
-- 记录到程序启动后 50.894 秒，用户 Ctrl+C 停止。
-- [真实 JSON 输出](../examples/mixed_session_20261121.jsonl)：59 条消息，仅抽取终端中的 JSON，未修改字段；不含原始逐帧 IMU 数据。
-- 本次只更新记录和说明，识别代码与阈值不变。
+Command: `python motion_live.py --step auto`. Baseline: `4172fc20d6ad87df94911236791615e6f42d1678`, as archived from the development exchange, without a byte-level Pi comparison. Ready time: November 22, 00:20:05 UTC (November 21, 19:20:05 New York). The record ends at 50.894 seconds with a user interrupt.
 
-## 用户确认的实际动作
+[Original JSON events](../examples/mixed_session_20261121.jsonl): 59 messages extracted from the terminal without changing fields; no raw per-frame IMU samples. This test record did not change the classifier or thresholds.
 
-用户认可头动、翻面、切菜等动作顺序，并特别澄清：约 18–27 秒那段一直在搅拌，没有拧瓶。因此搅拌期间的拧瓶候选是误触发，不计为识别成功。
+## Ground truth and event sequence
 
-用户反馈原文：“对的，识别完全正确，不过那段一直在搅拌。把这个测试结果更新到GitHub，代码是不用改了”。此处“正确”不能解释为所有输出标签或计数均正确。
+The developer confirmed the head/flip/cutting sequence and clarified that the interval around 18–27 seconds was continuous stirring, with no bottle twisting. Twist outputs during that interval are false positives.
 
-## 时间线
-
-时间为事件输出/状态报告时间，不是独立标注的动作起止时间；滑动窗口和结束判定带来延迟。
-
-| 时间（秒） | 程序输出 | 对照结果 |
+| Output time (s) | Event or state | Interpretation |
 |---|---|---|
-| 6.688 | head_event confirm | 向前点头，与用户确认一致 |
-| 9.969 | head_event undo | 向左点头，与用户确认一致 |
-| 13.768 | head_event next | 向右点头，与用户确认一致 |
-| 18.368 | twist_stroke count=1 | 实际持续搅拌，拧瓶误触发 |
-| 20.506 | twist_stroke count=2；twist_cycle count=1 | 实际持续搅拌，误触发；cycle 为配对，不是另一次独立扭转 |
-| 20.728 | twist_stroke count=3 | 实际持续搅拌，拧瓶误触发 |
-| 21.088 | hand_state stir | 与搅拌相符 |
-| 22.089 | hand_state twist | 持续搅拌被误分类 |
-| 23.091 | hand_state stir | 与搅拌相符 |
-| 24.129–26.130 | hand_state unknown | 未稳定识别为搅拌 |
-| 26.610 | twist_stroke count=4 | 实际持续搅拌，拧瓶误触发 |
-| 27.168 | hand_state stir | 与搅拌相符 |
-| 33.608 | flip count=1；duration=3.678 | 翻面候选，与用户确认一致 |
-| 37.328、38.331、39.370、41.408 | hand_state chop | 切菜状态，与用户确认一致；不是四次切菜计数 |
-| 40.408 | hand_state unknown | 切菜状态有中断 |
-| 43.448–48.588 | hand_state idle | 手部基本静止 |
-| 49.130 | head_event confirm | 再向前点头，与用户确认一致 |
+| 6.688 | confirm | Forward nod, confirmed |
+| 9.969 | undo | Left nod, confirmed |
+| 13.768 | next | Right nod, confirmed |
+| 18.368 | twist_stroke 1 | False positive during stirring |
+| 20.506 | twist_stroke 2; twist_cycle 1 | False positives; cycle pairs strokes, not an additional dispensing action |
+| 20.728 | twist_stroke 3 | False positive during stirring |
+| 21.088 | stir | Matches stirring |
+| 22.089 | twist | Misclassification of stirring |
+| 23.091 | stir | Matches stirring |
+| 24.129–26.130 | unknown | Stirring not consistently recognized |
+| 26.610 | twist_stroke 4 | False positive during stirring |
+| 27.168 | stir | Matches stirring |
+| 33.608 | flip 1; duration 3.678 s | Matches reported flip |
+| 37.328, 38.331, 39.370, 41.408 | chop | Matches cutting interval; not four individual cuts |
+| 40.408 | unknown | Interruption in cutting classification |
+| 43.448–48.588 | idle | Hands largely still |
+| 49.130 | confirm | Forward nod, confirmed |
 
-## 通信和时序
+Times are output times, not independently annotated movement boundaries. Windowing and event-end detection introduce latency.
 
-所有已报告 state 中四颗传感器均为 true；sensor_read_failures=0、rh_retries=0、skipped_slots=0。末次报告 loop_hz=25.01，所有 state 中最大的 max_cycle_ms 为 31.49 ms。未出现 sensor_fault/fatal；最终 stopped reason=user。
+## Communication
 
-这些指标说明本次运行的通信表现正常，不能证明长期无故障；loop_hz 为循环频率，不等同于独立测量的每颗传感器有效采样率。
+All reported sensor flags were true. Reported read failures, right-hand retries and skipped slots were zero. Final loop rate was 25.01 Hz; largest reported maximum cycle was 31.49 ms. No sensor_fault/fatal appeared; stop reason was user. This short trace does not establish long-term reliability or per-sensor sample-rate accuracy.
 
-## 结论与对接注意事项
+## Findings
 
-1. 本次四个头部事件顺序符合用户确认：confirm → undo → next → confirm。
-2. 本次有一次符合实际的翻面候选，以及一段符合实际的切菜状态；不能据此计算总体识别准确率。
-3. **持续搅拌被误检测为 4 个单向扭转候选，并配成 1 个往返候选。**不能把二者相加成 5 次，也不能把这些计数接入调料用量统计。
-4. auto 模式中，手部事件检测和持续状态分类可能同时输出不一致结果。网页应按当前步骤过滤，搅拌步骤不要接受 twist 计数；这只是应用侧保护，不代表分类问题已修复。
-5. 检测到的头动集中在明显手部活动之前和之后；本记录未建立同步动作的独立时序标注，不能作为“持续搅拌同时点头”的验证通过证据。
-6. 用户明确要求代码不改，因此保留现有实现；搅拌/拧瓶混淆作为已知限制记录。
+The four head events match confirm → undo → next → confirm. One flip and a cutting interval match the developer's report. Continuous stirring generated four false strokes and one paired cycle; these must not be summed into five dispensing actions. The UI should reject twist events in a stirring step, but context filtering does not resolve classifier confusion. Head events occurred before/after the main hand activity; this trace lacks independent timing annotations for simultaneous gestures. No overall accuracy rate can be calculated from this session.

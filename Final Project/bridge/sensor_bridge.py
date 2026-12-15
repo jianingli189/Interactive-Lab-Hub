@@ -122,46 +122,46 @@ class Hub:
                 key = (hand, tuple(bad))
                 if key != getattr(self, "_console_state", None) or now - getattr(self, "_console_at", 0) >= 2:
                     self._console_state, self._console_at = key, now
-                    names = {"idle":"静止", "unknown":"暂未识别", "stir":"搅拌", "chop":"切菜", "twist":"拧瓶", "moving":"明显运动（展示版，结合网页步骤）"}
+                    names = {"idle":"Idle", "unknown":"Unknown", "stir":"Stirring", "chop":"Chopping", "twist":"Twisting", "moving":"Movement (context-based exhibition mode)"}
                     usable = [n for n in ('LH', 'RH') if e.get('sensors', {}).get(n) is True]
                     demo = e.get('recognition_mode') == 'demo'
                     text = names.get(hand, hand)
                     if not usable or (not demo and len(usable) < 2):
-                        text = '传感器异常，暂停判断'
+                        text = 'Sensor unavailable; recognition paused'
                     elif demo and len(usable) == 1:
-                        text += '（仅左手有效）' if usable[0] == 'LH' else '（仅右手有效）'
-                    say('手部状态', text)
-                    if bad: say("传感器异常", ", ".join(bad))
+                        text += ' (left hand only)' if usable[0] == 'LH' else ' (right hand only)'
+                    say('Hand state', text)
+                    if bad: say("Sensor fault", ", ".join(bad))
             elif kind == "head_event":
                 action = e.get("action", "")
-                say("头部动作", {"confirm":"向前点头：完成", "next":"向右点头：下一步", "undo":"向左点头：撤销"}.get(action, action))
+                say("Head gesture", {"confirm":"Forward nod: confirm", "next":"Right nod: next", "undo":"Left nod: undo"}.get(action, action))
             elif kind == "hand_event":
                 action = e.get("action", "")
-                name = {"twist_stroke":"单向拧转候选", "twist_cycle":"往返拧转候选", "flip":"翻面候选"}.get(action, action)
-                say("手部事件", name + "，累计 " + str(e.get("count", "?")))
-            elif kind == "ready": say("设备", "初始化完成，开始读取头部和手部")
-            elif kind == "recovery_attempt": say("设备", str(e.get("sensor", "RH")) + " 自动恢复，第 " + str(e.get("attempt")) + " 次")
-            elif kind == "recovery_configured": say("设备", str(e.get("sensor", "RH")) + " 配置已恢复，等待有效数据")
-            elif kind == "sensor_recovered": say("设备", str(e.get("sensor")) + " 已重新读到有效数据")
+                name = {"twist_stroke":"Twist stroke candidate", "twist_cycle":"Paired twist cycle candidate", "flip":"Flip candidate"}.get(action, action)
+                say("Hand event", name + "; total " + str(e.get("count", "?")))
+            elif kind == "ready": say("Device", "Initialized; reading head and hands")
+            elif kind == "recovery_attempt": say("Device", str(e.get("sensor", "RH")) + " recovery attempt " + str(e.get("attempt")) + "")
+            elif kind == "recovery_configured": say("Device", str(e.get("sensor", "RH")) + " configuration restored; awaiting valid data")
+            elif kind == "sensor_recovered": say("Device", str(e.get("sensor")) + " valid data restored")
             elif kind in ("fatal", "sensor_fault", "recovery_failed", "recovery_exhausted"):
-                say("设备异常", str(e.get("sensor", "")) + " " + str(e.get("message", kind)))
-            elif kind == "stopped": say("设备", "动作程序已停止")
+                say("Device fault", str(e.get("sensor", "")) + " " + str(e.get("message", kind)))
+            elif kind == "stopped": say("Device", "Motion process stopped")
         elif event == "utensil":
-            names = {"knife":"刀", "chopsticks":"筷子", "spatula":"铲子", "salt_shaker":"盐瓶", "pepper_grinder":"黑胡椒瓶"}
+            names = {"knife":"Knife", "chopsticks":"Chopsticks", "spatula":"Spatula", "salt_shaker":"Salt grinder", "pepper_grinder":"Pepper grinder"}
             values = data.get("utensils", {})
             before = getattr(self, "_console_tools", {})
             for name, item in values.items():
                 if before.get(name) == item: continue
-                text = "读数无效" if not item.get("valid") or item.get("present") is None else ("在摆放位置" if item["present"] else "离开摆放位置")
-                if not item.get("healthKnown"): text += "（旧版消息，未提供有效状态）"
-                say("厨具", names.get(name, name) + "：" + text)
+                text = "Invalid reading" if not item.get("valid") or item.get("present") is None else ("At station" if item["present"] else "Removed from station")
+                if not item.get("healthKnown"): text += " (legacy message; validity unknown)"
+                say("Tool", names.get(name, name) + ": " + text)
             self._console_tools = {k: dict(v) for k, v in values.items()}
         elif event == "utensil_link":
             self._console_tools = {}
-            say("MQTT", "已连接服务器，等待厨具消息" if data.get("connected") else "连接断开")
+            say("MQTT", "Connected; awaiting tool messages" if data.get("connected") else "Disconnected")
         elif event == "bridge":
             self._console_state = None
-            say("程序", "正在启动动作识别" if data.get("status") == "started" else "动作程序退出，退出码 " + str(data.get("code")))
+            say("Process", "Starting motion recognition" if data.get("status") == "started" else "Motion process exited; code " + str(data.get("code")))
         payload = f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n".encode()
         with self.lock:
             clients = list(self.clients)
@@ -218,7 +218,7 @@ def run_live(hub, args, stop):
     while not stop.is_set():
         if launches >= 4:
             log("Automatic restart limit reached. Inspect devices before manual restart.")
-            print("自动重启达到上限，请检查设备后手动重启。", flush=True)
+            print("Restart limit reached; inspect the device before restarting.", flush=True)
             hub.ended("exited", None)
             return
         launches += 1
@@ -246,7 +246,7 @@ def run_live(hub, args, stop):
                 if stop.is_set() or process.poll() is not None:
                     return
                 if time.monotonic() - progress[0] > 20:
-                    print(time.strftime("%H:%M:%S"), "[设备异常] 动作程序超过20秒没有输出，正在停止并尝试重启", flush=True)
+                    print(time.strftime("%H:%M:%S"), "[Device fault] No motion output for 20 seconds; stopping and attempting restart", flush=True)
                     hub.ended("restarting", None)
                     process.terminate()
                     try:
@@ -256,7 +256,7 @@ def run_live(hub, args, stop):
                         try:
                             process.wait(timeout=3)
                         except subprocess.TimeoutExpired:
-                            print("动作进程无法退出；不会启动第二个读取进程。请关闭系统并检查总线。", flush=True)
+                            print("Motion process did not stop; a second reader will not be started. Shut down and inspect the bus.", flush=True)
                     return
         monitor = threading.Thread(target=watch_reader, daemon=True)
         monitor.start()

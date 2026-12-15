@@ -1,3 +1,3 @@
-# Product
+# Final assembly
 
-**Evidence pending.** Upload actual final setup, wearable close-up, utensil stations, and interface screenshots. Identify code version and whether heat was used.
+`final-setup.jpg` shows the wearable garment, hat, cooking area, utensil station and laptop. `utensil-station.jpg` provides a closer view of the work surface. [Source details](../README.md).

@@ -1,7 +1,7 @@
 # Jennie Jianing Li's-Lab-Hub
 for [Interactive Device Design](https://github.com/FAR-Lab/Developing-and-Designing-Interactive-Devices/)
 
-Please place links here to the README.md's for each of your labs here:
+Course projects and documentation:
 
 [Lab 1. Recreating the Masters](https://github.com/jianingli189/Interactive-Lab-Hub/blob/Fall2026/Lab%201/README.md)
 
@@ -15,6 +15,6 @@ Please place links here to the README.md's for each of your labs here:
 
 [Lab 6. Little Interactions Everywhere](Lab%206/)
 
-Final Project
+[Final Project. Recipe in Motion](Final%20Project/README.md)
 
 

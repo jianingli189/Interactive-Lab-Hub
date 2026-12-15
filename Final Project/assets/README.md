@@ -1,30 +1,36 @@
-# Add your final-project evidence here
+# Media archive
 
-这些文件夹已经预留在仓库里。最终报告是 `../README.md`；用 VS Code 搜索 **ADD MEDIA / ADD RESULTS / TO ADD** 找到待补位置。
+Photographs and video were supplied by the project team. The report selects views of the physical station, development process, and showcase interaction. Original filenames and sources are recorded below.
 
-| Folder | What belongs here | Example filename |
+## Team Drive files
+
+| Local asset | Original filename | Source |
 |---|---|---|
-| `original-ideas/` | 学生独立完成的原始构思草图、手写笔记；标作者和日期；禁止AI代做 | `initial-sketch-jianing.jpg` |
-| `process/` | 实拍开发与迭代：佩戴、接线、工具站、整合 | `iteration-02-wearable.jpg` |
-| `product/` | 最终产品全景、传感器细节、网页截图 | `final-setup.jpg` |
-| `user-tests/` | 经同意使用的真人测试图与反馈材料，匿名参与者编号 | `p01-pickup-feedback.jpg` |
-| `video/` | 测试/演示视频说明、封面、外部链接或适合Git的短视频 | `demo-thumbnail.jpg` |
-| `diagrams/` | 已生成的技术文档图：SVG源图与PNG；不是原始构思证据 | `system-architecture.png` |
+| [user-tests/adding-flour.jpg](user-tests/adding-flour.jpg) | 4837267da0a406e435036c490db46eff.jpg | [Team Drive source](https://drive.google.com/file/d/1wNdoEgEQQ2oty7zE-YYpyROyCPGNKnAf/view?usp=drivesdk) |
+| [user-tests/preparing-scallion.jpg](user-tests/preparing-scallion.jpg) | d6e8adf8a697df8e6d365540dd0121e8.jpg | [Team Drive source](https://drive.google.com/file/d/1ZHLsWIGLiTajv6pARHqXS-7eTwVd-tlP/view?usp=drivesdk) |
+| [product/utensil-station.jpg](product/utensil-station.jpg) | 962585e6ba14b303b6348321d6a0751a.jpg | [Team Drive source](https://drive.google.com/file/d/1s-gQ5Dxu44WOId6DjmtLCZL2X6ooPFCY/view?usp=drivesdk) |
+| [product/final-setup.jpg](product/final-setup.jpg) | dc573b362717adc628a840dd40daf3ec.jpg | [Team Drive source](https://drive.google.com/file/d/1QLvgIIl4_qjWFJIJ3t9dvOYI1Bogibnr/view?usp=drivesdk) |
+| [video/showcase-demo.mov](video/showcase-demo.mov) | demo video.MOV | [Team Drive source](https://drive.google.com/file/d/1g60sNzt-y7SpzYdWzCEP49GR8kQY58Lc/view?usp=drivesdk) |
 
-在根 README 中插图示例（实际文件存在后再加入）：
+## Teammate report assets
 
-```markdown
-![Participant P01 returns the knife while the interface acknowledges the station](assets/user-tests/p01-return.jpg)
+These photographs were copied from [Aurora's final report](https://github.com/aurorajxshen/Interactive-Lab-Hub/tree/Fall2026/Final%20Project), preserving the filenames:
 
-*Date: [actual date]. Mode: [actual mode]. Observation: [what is visible]. Assistance: [none / describe].*
-```
+- [process/IMG_6034.jpg](process/IMG_6034.jpg): early wiring and raw-data testing.
+- [process/IMG_6240.jpg](process/IMG_6240.jpg): fitting wearable gloves and wiring.
+- [process/IMG_6241.jpg](process/IMG_6241.jpg): wearable development session.
+- [process/IMG_6478.jpg](process/IMG_6478.jpg): hand-sensor test beside the stirring interface.
+- [user-tests/IMG_8935.jpg](user-tests/IMG_8935.jpg): showcase group with finished pancakes.
+- [user-tests/team2.jpg](user-tests/team2.jpg): team showcase photograph.
 
-视频示例（替换真实 URL）：
+Source paths match the paths above under the teammate repository's `Final Project/assets/` directory. Import date: December 15, 2026. Photographs are not evidence of a particular classifier accuracy or software mode.
 
-```markdown
-[Watch the human-participant demonstration](REPLACE_WITH_REAL_VIDEO_URL)
-```
+## Web screenshots
 
-不要把示例路径当作已存在的证据。对用户反馈保留原话和出处；总结性描述标明为paraphrase。记录代码commit、传感器模式、手动干预、是否使用热锅。大视频建议用可公开访问的链接，使用未登录窗口检查权限。
+[screenshots/](screenshots/) contains actual captures of this repository's webpage on December 15, 2026. Welcome, ingredients, flour, tool pickup, tool return, and stirring states were reached with manual controls. Hardware was disconnected; the stirring image uses the visible motion-preview control. These captures illustrate UI behavior, not a new user study. They must not be used as measured session records.
 
-技术图来源是当前代码和已知连接映射，由 `scripts/draw_documentation.py` 生成SVG。实际转接板型号、线长、佩戴轴方向、站点尺寸和照片仍需补充。
+## Technical diagrams
+
+[diagrams/](diagrams/) contains PNG and editable SVG documentation. [draw_documentation.py](../scripts/draw_documentation.py) generates the SVGs from the documented architecture. These are technical illustrations, not the course's independent initial sketches.
+
+[Original student concept work](original-ideas/README.md) remains pending. [Video notes](video/README.md) describe the archived excerpt. The [full team Drive folder](https://drive.google.com/drive/folders/110BAjvY2zxIKSemKljA0ATdehYTL2eOX) contains additional raw media.
