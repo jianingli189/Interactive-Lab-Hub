@@ -230,5 +230,3 @@ The exhibition added another lesson: interaction effort accumulates. A nod can f
 ![The project team at the showcase](assets/user-tests/team2.jpg)
 
 The project builds on the course's sensing and distributed-interaction labs, Adafruit libraries, and the Qwiic/STEMMA QT ecosystem. [Aurora's report and web contribution](https://github.com/aurorajxshen/Interactive-Lab-Hub/tree/Fall2026/Final%20Project) and [Tzu-Yao's sensing code](https://github.com/ctyaaaaao/Interactive-Lab-Hub/tree/Fall2026/final_project/sensors) are credited in the archive. Voice recordings use ElevenLabs Sarah. ChatGPT/Codex assisted with implementation, debugging, documentation editing, and technical diagrams; the initial concept work is reserved for the students' own materials.
-
-*Individual submission: Jianing Li. Updated December 15, 2026.*
