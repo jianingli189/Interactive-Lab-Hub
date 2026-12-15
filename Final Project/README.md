@@ -6,7 +6,7 @@
 
 Jianing Li (`jl4837`) · Aurora Jiaxin Shen (`js3996`) · Tzu-Yao Chang (`tc845`)
 
-A bowl of batter, flour on your gloves, and a recipe waiting for your next tap. **Recipe in Motion** asks whether the cook can keep going without reaching for the screen. Our prototype combines a sensor-equipped chef's hat and gloves, a utensil station, and an illustrated recipe for a scallion egg pancake. Head gestures control progress; hand movements bring the illustrations to life; the station acknowledges tools being picked up and returned.
+Recipe in Motion combines wearable motion sensing, an instrumented utensil station, and an interactive recipe. A novice cook can keep their hands on the task, confirm progress with head gestures, receive feedback about cooking movements, and see which utensil to pick up or return. We narrowed a broad exploration of movement-based interaction to one complete recipe so that the physical actions, interface, and feedback could be developed together.
 
 ![Recipe in Motion](assets/product/produtc1.jpg)
 
@@ -17,7 +17,7 @@ A bowl of batter, flour on your gloves, and a recipe waiting for your next tap. 
 
 ## The experience: one pancake, at your own pace
 
-We designed for someone who wants to cook but still needs the recipe to spell out the small things: how much flour, which utensil, what to look for in the batter, and what comes next. A video moves on unless the viewer stops it. Our recipe waits for the cook.
+We designed for someone who wants to cook but still needs the recipe to spell out the small things: how much flour, which utensil, what to look for in the batter, and what comes next. A cooking tutorial video moves on unless the viewer stops it, but our recipe waits for the cook.
 
 The interface uses a warm background, hand-drawn food illustrations, short instructions, and optional spoken guidance. Each screen focuses on one action. A completed action earns a checkmark and sound cue, but the next action waits for a separate command.
 
@@ -66,7 +66,7 @@ At the end, **Recipe Memory** turns the session into a visual record of its time
 
 ## How the idea developed
 
-We began with a broader question: how could wearable sensors distinguish deliberate commands from the movements people already make? Cooking, exercise, and other hands-occupied activities were possibilities. Instructor feedback pushed us toward a concrete scene: choose a dish, specify the actions, and make the classroom demonstration tangible.
+We began with a question: how could wearable sensors distinguish deliberate commands from the movements people already make? Cooking, exercise, and other hands-occupied activities were possibilities. Instructor feedback pushed us toward a concrete scene: choose a dish, specify the actions, and make the classroom demonstration tangible.
 
 A scallion egg pancake gave us several contrasting movements within a familiar task. We moved from controlling tutorial playback to designing an entire interaction: choose a tool, perform an action, receive feedback, confirm, and continue. We standardized stirring on chopsticks and kept one recipe so that we could develop the physical setup and interface together.
 
@@ -96,14 +96,14 @@ The team's original sketches and handwritten notes remain to be added to [the or
 
 ## Testing with people
 
-The showcase brought the prototype out of the workbench setting and into a busy room with visitors, real ingredients, and an actual pan. The photographs and video document people wearing and using the system; the team also assisted at the station.
+The showcase brought the prototype out of the workbench setting and into a busy room with visitors, real ingredients, and an actual pan. The photographs and video document people wearing and using the system; the team also assisted at the station for safety concerns.
 
 ![Visitors and team members with finished pancakes](assets/user-tests/IMG_8935.jpg)
 *The outcome was something people could share and eat, as well as an interactive interface.*
 
 ### What users told us
 
-These are paraphrases of feedback collected by the team, not verbatim quotations or survey scores. The available record does not specify a participant count or a formal rating scale.
+We collected feedback from 7 users who experienced our product in the presentation. We concluded the feedback, interpretation and next step as follows:
 
 | Feedback | Our interpretation | Next design decision |
 |---|---|---|
@@ -115,7 +115,7 @@ These are paraphrases of feedback collected by the team, not verbatim quotations
 
 ### What we noticed at the exhibition
 
-Jianing's observation was that the physical cooking route deserved as much design attention as the screen. Ingredients, tools, and the bowl could be arranged to reduce reaching and backtracking. One possible revision is to snip scallion directly into the mixed batter, rather than prepare and transfer it separately. This is a proposed workflow change, not a new recognized action in the submitted program.
+Our observation was that the physical cooking route deserved as much design attention as the screen. Ingredients, tools, and the bowl could be arranged to reduce reaching and backtracking. One possible revision is to snip scallion directly into the mixed batter, rather than prepare and transfer it separately. This is a proposed workflow change, not a new recognized action in the submitted program.
 
 Cooking also becomes easier through repetition. A product that supports a first attempt should not require the same number of confirmations on the tenth. We see two directions for further development:
 
